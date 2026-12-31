@@ -1,141 +1,126 @@
-# EZRent
+# EzRent
 
-_EZRent_ adalah platform web untuk memudahkan proses sewa-menyewa properti secara online antara pemilik dan penyewa. Sistem ini dibangun menggunakan PHP sebagai backend utama, didukung CSS dan JavaScript untuk tampilan dan pengalaman pengguna yang interaktif.
+EzRent adalah website rental kendaraan (motor dan mobil) berbasis PHP native dan MySQL. Pengguna bisa melihat daftar kendaraan, memesan, mengunggah KTP, dan membayar lewat Midtrans; admin mengelola kendaraan, pesanan, pengguna, kode diskon, dan laporan.
 
----
+## Fitur
 
-## 📝 Deskripsi Singkat Proyek
+### Pengunjung
+- Beranda dengan video hero dan pilihan kendaraan
+- Daftar kendaraan per jenis (motor, mobil) dengan filter dan pencarian, serta halaman detail kendaraan
+- Halaman Tentang, Kontak, dan Syarat & Ketentuan
+- Registrasi, login, lupa password, dan reset password (link reset ditampilkan langsung di halaman, belum dikirim lewat email)
 
-EZRent memungkinkan pengguna untuk mencari, memasang, dan mengelola penyewaan properti (seperti rumah, apartemen, atau kamar). Sistem ini menyediakan dashboard untuk pemilik, penyewa, serta admin, sehingga aktivitas transaksi dapat dimonitor dan diatur secara transparan dan mudah.
+### Pengguna (setelah login)
+- Dashboard pengguna
+- Booking kendaraan dengan upload foto KTP dan nomor KTP
+- Kode diskon saat booking
+- Pembayaran lewat Midtrans (Snap) atau instruksi transfer bank, lalu invoice
+- Riwayat dan detail pesanan, pembatalan pesanan
+- Ulasan (review) setelah sewa
+- Pesan ke admin dan halaman profil
 
----
+### Admin (`pages/admin/`)
+- Dashboard dengan statistik dan grafik (Chart.js)
+- Kelola pesanan (termasuk melihat data identitas pelanggan)
+- Tambah, ubah, dan hapus kendaraan beserta fotonya
+- Kelola pengguna, pesan masuk, kode diskon, laporan, dan pengaturan
+- Halaman uji pembayaran Midtrans sandbox (`test-payment.php`)
 
-## ✨ Fitur-Fitur Utama
+## Tech stack
 
-### Pengguna Umum
-- **Registrasi & Login**  
-  Pengguna dapat membuat akun baru dan masuk. Otentikasi dilakukan menggunakan email dan password.
-- **Pencarian Properti**  
-  Cari properti berdasarkan lokasi, harga, tipe, dan fitur spesifik.
-- **Detail Properti**  
-  Lihat detail tiap properti: deskripsi, harga sewa, foto, fasilitas, dan kontak pemilik.
-- **Pemesanan Sewa/Booking**  
-  Booking properti secara langsung dan periksa status permohonan sewa.
-- **Manajemen Profil**  
-  Edit data diri & riwayat transaksi.
+- PHP native (PDO) dan MySQL/MariaDB
+- HTML, CSS, JavaScript
+- Bootstrap 5 (file lokal di `assets/`), Font Awesome, Chart.js
+- Midtrans (Snap dan Core API, mode sandbox)
 
-### Pemilik Properti (Owner)
-- **Tambah Iklan Properti**  
-  Unggah properti baru lengkap dengan foto, harga, dan deskripsi.
-- **Edit & Hapus Properti**  
-  Atur data properti yang sudah diunggah.
-- **Melihat Daftar Penyewa**  
-  Lihat daftar permohonan/penyewa yang masuk untuk properti miliknya.
-- **Riwayat & Status Sewa**  
-  Melihat status pembayaran dan persetujuan atas sewa.
+## Struktur folder
 
-### Admin
-- **Dashboard Admin**  
-  Monitor aktivitas seluruh pengguna, manajemen user, properti, dan transaksi.
-- **Manajemen User**  
-  Aktifkan/nonaktifkan user, menghapus properti bermasalah, dst.
-- **Manajemen Transaksi**
-  Lihat riwayat semua transaksi, approve/disapprove, laporan.
+```
+index.php            redirect ke pages/index.php
+pages/               halaman publik, login/register, dan detail kendaraan
+pages/user/          halaman pengguna (booking, pembayaran, invoice, review, profil)
+pages/admin/         panel admin
+php/api/             endpoint AJAX (token Midtrans, cek pembayaran, validasi diskon, kirim pesan)
+php/config/          konfigurasi database dan Midtrans (*.example.php)
+php/includes/        fungsi bersama, header/footer, MidtransAPI.php
+php/webhooks/        notifikasi pembayaran dari Midtrans
+php/uploads/ktp/     tempat file KTP yang diunggah pengguna
+database/            file SQL (skema awal dan update)
+assets/              CSS, JS, gambar kendaraan, foto tim, video
+screenshots/         tangkapan layar aplikasi
+```
 
-### Fitur Lain
-- **Email Notification:** Notifikasi booking/pembayaran via email (jika sudah diaktifkan).
-- **Responsive Layout:** Tampilan mobile-friendly.
+## Cara menjalankan
 
----
+Butuh PHP dan MySQL/MariaDB, misalnya lewat XAMPP atau Laragon.
 
-## ⚙️ Cara Menjalankan Website (Setup)
-
-### 1. Clone Repository
+### 1. Clone ke folder web server
 
 ```bash
 git clone https://github.com/njhbil/ezrent.git
 ```
 
-### 2. Setup Database
+Taruh folder `ezrent` di `htdocs` (XAMPP) atau `www` (Laragon), lalu jalankan Apache dan MySQL.
 
-- Buat database baru di MySQL, misal: `ezrent`.
-- Import file SQL (misal `ezrent.sql` di folder `database/`) melalui phpMyAdmin atau command line:
-  ```
-  mysql -u root -p ezrent < database/ezrent.sql
-  ```
+### 2. Siapkan database
 
-### 3. Konfigurasi Koneksi Database
+Import file SQL di folder `database/` berurutan (lewat phpMyAdmin atau command line):
 
-- Buka file konfigurasi database (contoh: `config/db.php` atau `config.php`).
-- Edit parameter dengan data database lokal Anda:
-  ```php
-  $host = "localhost";
-  $user = "root";
-  $pass = "";
-  $dbname = "ezrent";
-  ```
+```bash
+mysql -u root -p < database/ezrent.sql                       # buat database ezrent + tabel awal
+mysql -u root -p ezrent < database/setup_vehicles_v2.sql     # data 40 kendaraan (menghapus data kendaraan lama)
+mysql -u root -p ezrent < database/add_ktp_support.sql       # kolom KTP di bookings
+mysql -u root -p ezrent < database/setup_discount_system.sql # tabel dan contoh kode diskon
+mysql -u root -p ezrent < database/midtrans_update.sql       # kolom untuk Midtrans
+mysql -u root -p ezrent < database/fix_payment_integration.sql
+```
 
-### 4. Jalankan Web Server Lokal
+Penjelasan fitur diskon ada di [`database/DISCOUNT_SETUP_README.md`](database/DISCOUNT_SETUP_README.md).
 
-- Pastikan sudah ada PHP dan MySQL (XAMPP, Laragon, MAMP, dsb).
-- Salin folder hasil clone ke `htdocs` (XAMPP) atau `www` (Laragon/MAMP).
-- Start Apache & MySQL.
+`database/ezrent.sql` juga membuat satu akun admin (`admin@ezrent.com`). Lihat komentar di file itu untuk password awalnya, dan segera ganti setelah login. Akun pengguna biasa dibuat lewat halaman registrasi.
 
-### 5. Akses Aplikasi
+Catatan: halaman review (`pages/user/review.php`) memakai tabel `reviews`, yang belum dibuat oleh file SQL mana pun di repo ini.
 
-- Buka browser dan kunjungi [http://localhost/ezrent](http://localhost/ezrent).
+### 3. Konfigurasi
 
-### 6. Akun Default (Optional)
+Salin file contoh konfigurasi, lalu isi dengan data lokal Anda:
 
-Biasanya ada akun default untuk login ke sistem:
-- **Admin:**  
-  - Email: admin@ezrent.com  
-  - Password: admin123  
-- **Owner/Penyewa:**  
-  - Register akun baru secara mandiri.
+```bash
+cp php/config/database.example.php php/config/database.php
+cp php/config/midtrans.example.php php/config/midtrans.php
+```
 
----
+- `database.php`: isi `$host`, `$db`, `$user`, `$pass` sesuai MySQL lokal (XAMPP biasanya `root` tanpa password).
+- `midtrans.php`: isi server key dan client key sandbox dari dashboard Midtrans. Kode juga memanggil `getMidtransSnapUrl()` dan konstanta `MIDTRANS_ENV` (`sandbox` atau `production`), yang belum ada di file contoh, jadi tambahkan keduanya.
 
-## 🖼️ Screenshot Tampilan Website
+Jangan commit kedua file ini, karena berisi kredensial.
 
-### Halaman Utama (Homepage)
-![Homepage](screenshots/home.png)
+Pastikan folder `php/uploads/ktp/` dan `assets/images/vehicles/` bisa ditulis oleh web server.
 
-### Halaman Daftar Properti
-![Daftar Properti](screenshots/property_list.png)
+### 4. Buka aplikasi
 
-### Detail Properti
-![Detail Properti](screenshots/property_detail.png)
+Buka http://localhost/ezrent di browser.
 
-### Dashboard Admin
-![Dashboard Admin](screenshots/admin_dashboard.png)
+## Screenshots
 
-### Dashboard User
-![Dashboard User](screenshots/user_dashboard.png)
----
+### Beranda
+![Beranda](screenshots/home.png)
 
-**Catatan:**  
-Letakkan file gambar screenshot pada folder `screenshots/` dengan nama file sesuai contoh di atas.  
-Tambahkan screenshot lain sesuai kebutuhan, terutama untuk fitur utama.
+### Pilihan kendaraan
+![Pilihan kendaraan](screenshots/property_list.png)
 
----
+### Daftar dan filter kendaraan
+![Daftar kendaraan](screenshots/property_detail.png)
 
-## 💡 Teknologi yang Digunakan
+### Dashboard admin
+![Dashboard admin](screenshots/admin_dashboard.png)
 
-- **Backend:** PHP (native/framework)
-- **Database:** MySQL/MariaDB
-- **Frontend:** HTML5, CSS3, JavaScript
-- **Library/Framework Frontend:** (Opsional) Bootstrap, jQuery
-- **Web Server:** Apache
-- **Ekstensi:** PHPMailer (opsional, untuk email notifikasi)
+### Beranda pengguna
+![Beranda pengguna](screenshots/user_dashboard.png)
 
----
+## Tim
 
-## 🙏 Kontribusi & Lisensi
-
-Silakan fork repository ini untuk pengembangan lebih lanjut.  
-Lisensi dan hak cipta menyesuaikan kebutuhan tugas/project.
-
----
-
-Selamat menggunakan EZRent, semoga bermanfaat bagi Anda! 🚀
+- Nabil Akbar
+- Dimas Abdus Syukur
+- Muhammad Fathur
+- Muhammad Fahreza
